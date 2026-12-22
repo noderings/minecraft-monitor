@@ -4,6 +4,12 @@ Lightweight, open-source Paper 1.21.x plugin by the **NodeRings team** for live 
 
 Compatible with **Paper**, **Purpur**, and **Folia** on Java 21, with zero shaded runtime dependencies (all HTTP calls run asynchronously via `java.net.http.HttpClient`).
 
+## Screenshots
+
+![NodeRings Live Minecraft Status Widgets and 10 SVG Badge Styles](docs/screenshots/status-page.png)
+
+![NodeRingsMonitor v1.0.0 Paper 1.21.4 Console Output and Live Badges](docs/screenshots/console-and-badges.png)
+
 ## Features
 
 - **`/noderings status`** (alias `/nr status`): Shows server version, online/max players, detected public IPv4, Free GeoDNS sync state, and a clickable [NodeRings Minecraft Server Status](https://noderings.com/game-tools/minecraft-server-status) link. Works in-game and from the server console.
