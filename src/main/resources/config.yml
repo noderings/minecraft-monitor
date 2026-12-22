@@ -1,0 +1,63 @@
+# NodeRings Monitor configuration
+# Docs & Free GeoDNS: https://noderings.com
+
+server:
+  # Public hostname or IP shown in status links and embeddable banners.
+  # Leave blank to use your GeoDNS hostname (when enabled) or the detected public IPv4.
+  public-host: ""
+  # Public port players connect to. Set to 0 to use this server's configured port.
+  port: 0
+
+banner:
+  # Default badge style for /noderings banner.
+  # Supported: flat, flat-square, pixel, neon, glass, banner, meter, terminal, arcade, pulse
+  style: "banner"
+  # Widget theme for the iframe snippet: dark, light, or neon
+  widget-theme: "dark"
+
+geodns:
+  # Enable automatic IPv4 -> NodeRings Free GeoDNS record sync.
+  enabled: false
+  # Personal or organization API token from https://noderings.com
+  api-token: ""
+  # Optional organization ID (sent as X-Organization-ID header when set).
+  organization-id: ""
+  # Your DNS zone name in NodeRings (for example: example.com).
+  zone: ""
+  # Record label inside the zone: "@" for the apex or a subdomain such as "play".
+  record-name: "play"
+  # DNS record TTL in seconds.
+  ttl: 300
+  # How often to check the server's public IPv4 (minimum 60 seconds).
+  sync-interval-seconds: 300
+  srv:
+    # Enable _minecraft._tcp SRV record sync (useful when running on a non-default port).
+    enabled: false
+    # Leave blank to auto-derive "_minecraft._tcp" (apex) or "_minecraft._tcp.<record-name>".
+    record-name: ""
+    priority: 0
+    weight: 5
+    # Port advertised in the SRV record. Set to 0 to use the server's effective port.
+    port: 0
+    # Leave blank to target the A record FQDN (e.g. play.example.com.).
+    target: ""
+
+discord:
+  # Send server start/stop and periodic player-count embeds to a Discord webhook.
+  enabled: false
+  webhook-url: ""
+  notify-on-start: true
+  notify-on-stop: true
+  # Periodic status embed interval in seconds (0 disables periodic posts; e.g. 900 = every 15 min).
+  status-interval-seconds: 0
+  # Attach the live NodeRings PNG status badge to Discord embeds when a public host/IP is known.
+  include-banner-image: true
+  # Optional display title for Discord embeds (defaults to server MOTD or hostname).
+  server-name: ""
+
+ip-detection:
+  # Plain-text IPv4 lookup endpoints tried in order.
+  endpoints:
+    - "https://api.ipify.org"
+    - "https://ipv4.icanhazip.com"
+    - "https://checkip.amazonaws.com"

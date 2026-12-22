@@ -1,0 +1,25 @@
+name: NodeRingsMonitor
+version: '${version}'
+main: com.noderings.monitor.NodeRingsMonitorPlugin
+api-version: '1.21'
+folia-supported: true
+authors:
+  - NodeRings team
+website: https://noderings.com
+description: Live server status, embeddable NodeRings status banners, optional Free GeoDNS A/SRV sync, and Discord webhook alerts.
+
+commands:
+  noderings:
+    description: Check NodeRings server status, generate status banners, or sync Free GeoDNS.
+    usage: /noderings <status|banner|sync|reload>
+    aliases:
+      - nr
+    permission: noderings.use
+
+permissions:
+  noderings.use:
+    description: Allows viewing server status and banner snippets with /noderings.
+    default: op
+  noderings.admin:
+    description: Allows forcing GeoDNS sync and reloading configuration.
+    default: op
