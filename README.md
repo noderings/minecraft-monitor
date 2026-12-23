@@ -21,7 +21,7 @@ Compatible with **Paper**, **Purpur**, and **Folia** on Java 21, with zero shade
 
 ## Installation
 
-1. Download `noderings-minecraft-monitor-1.1.1.jar` from [Releases](https://github.com/noderings/minecraft-monitor/releases).
+1. Download `noderings-minecraft-monitor-1.2.0.jar` from [Releases](https://github.com/noderings/minecraft-monitor/releases).
 2. Drop the JAR into your server's `plugins/` folder and start the server.
 3. Edit `plugins/NodeRingsMonitor/config.yml` (optional — `/noderings status` and `/noderings banner` work out of the box).
 4. Run `/noderings reload` to apply changes without restarting.
@@ -35,6 +35,7 @@ Compatible with **Paper**, **Purpur**, and **Folia** on Java 21, with zero shade
 | `/noderings sync` | Force an immediate public IP check and Free GeoDNS upsert | `noderings.admin` (default: op) |
 | `noderings link <token>` | Link the server to its NodeRings page (server console only, because the token is a secret) | `noderings.admin` (default: op) |
 | `/noderings unlink` | Remove the link: nothing is sent and NodeRings bans are no longer enforced | `noderings.admin` (default: op) |
+| `/noderings export litebans` | Write the active LiteBans bans to CSV files for a NodeRings ban list | `noderings.admin` (default: op) |
 | `/noderings reload` | Reload `config.yml` and reschedule background tasks | `noderings.admin` (default: op) |
 
 ## Configuration
@@ -57,6 +58,15 @@ Never sent: player IP addresses, account commands such as `/login` and `/registe
 
 Bans are read every 30 seconds and kept in `plugins/NodeRingsMonitor/bans-cache.json`. A ban names a player by UUID or by name. On a server with `online-mode=false` and no proxy that checks accounts, players choose their own name, so a ban only holds for that name.
 
+## Moving Bans from LiteBans
+
+Run `noderings export litebans`. It reads the active bans through the LiteBans API, whichever database you use, and writes CSV files to `plugins/NodeRingsMonitor/exports/`. Then open your ban list on [noderings.com](https://noderings.com) and import the files.
+
+- Bans go by UUID, so a player who changes their name stays banned.
+- Lifted and expired bans are left out, and so are bans of an IP address without an account. IP addresses are never written to the files.
+- Bans that LiteBans limits to one server go to their own `litebans-only-<server>.csv`.
+- LiteBans is not changed. Mutes and warnings stay there.
+
 ## Building from Source
 
 Requires JDK 21:
@@ -65,7 +75,7 @@ Requires JDK 21:
 ./gradlew test build
 ```
 
-The compiled plugin JAR is written to `build/libs/noderings-minecraft-monitor-1.1.1.jar`.
+The compiled plugin JAR is written to `build/libs/noderings-minecraft-monitor-1.2.0.jar`.
 
 ## About NodeRings
 

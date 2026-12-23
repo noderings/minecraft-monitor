@@ -8,10 +8,13 @@ authors:
 website: https://noderings.com
 description: Live server status, embeddable NodeRings status banners, optional Free GeoDNS A/SRV sync, Discord webhook alerts, and a live console with ban lists.
 
+softdepend:
+  - LiteBans
+
 commands:
   noderings:
     description: Check NodeRings server status, generate status banners, or sync Free GeoDNS.
-    usage: /noderings <status|banner|sync|link|unlink|reload>
+    usage: /noderings <status|banner|sync|link|unlink|export|reload>
     aliases:
       - nr
     permission: noderings.use
@@ -21,5 +24,5 @@ permissions:
     description: Allows viewing server status and banner snippets with /noderings.
     default: op
   noderings.admin:
-    description: Allows forcing GeoDNS sync, linking the server and reloading configuration.
+    description: Allows forcing GeoDNS sync, linking the server, exporting bans and reloading configuration.
     default: op

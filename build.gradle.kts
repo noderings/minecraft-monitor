@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.noderings"
-version = "1.1.1"
+version = "1.2.0"
 
 java {
     toolchain {
@@ -22,6 +22,7 @@ dependencies {
     testImplementation("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
     testImplementation("org.junit.jupiter:junit-jupiter")
+    testImplementation("org.xerial:sqlite-jdbc:3.46.0.0")
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 

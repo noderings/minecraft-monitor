@@ -11,11 +11,16 @@ import org.bukkit.command.CommandExecutor;
 import org.bukkit.command.CommandSender;
 import org.bukkit.command.TabCompleter;
 import org.bukkit.entity.Player;
+import org.bukkit.plugin.Plugin;
 
+import java.io.IOException;
+import java.sql.SQLException;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.logging.Level;
 
 public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
 
@@ -23,6 +28,7 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
             .withZone(ZoneId.systemDefault());
 
     private final NodeRingsMonitorPlugin plugin;
+    private final AtomicBoolean exporting = new AtomicBoolean();
 
     public NodeRingsCommand(NodeRingsMonitorPlugin plugin) {
         this.plugin = plugin;
@@ -42,6 +48,7 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
             case "sync" -> handleSync(sender);
             case "link" -> handleLink(sender, args.length >= 2 ? args[1] : "");
             case "unlink" -> handleUnlink(sender);
+            case "export" -> handleExport(sender, args.length >= 2 ? args[1] : "");
             case "reload" -> handleReload(sender);
             default -> sendUsage(sender, label);
         }
@@ -178,6 +185,53 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
         sender.sendMessage(Component.text("[NodeRings] Unlinked. Nothing is sent and NodeRings bans are not enforced.", NamedTextColor.GREEN));
     }
 
+    private void handleExport(CommandSender sender, String from) {
+        if (!sender.hasPermission("noderings.admin")) {
+            sender.sendMessage(Component.text("You need noderings.admin permission to export bans.", NamedTextColor.RED));
+            return;
+        }
+        if (!"litebans".equalsIgnoreCase(from)) {
+            sender.sendMessage(Component.text("Usage: noderings export litebans", NamedTextColor.YELLOW));
+            return;
+        }
+        Plugin liteBans = Bukkit.getPluginManager().getPlugin("LiteBans");
+        if (liteBans == null || !liteBans.isEnabled()) {
+            sender.sendMessage(Component.text("LiteBans is not running on this server.", NamedTextColor.RED));
+            return;
+        }
+        if (!exporting.compareAndSet(false, true)) {
+            sender.sendMessage(Component.text("An export is already running.", NamedTextColor.YELLOW));
+            return;
+        }
+        sender.sendMessage(Component.text("[NodeRings] Reading the LiteBans bans...", NamedTextColor.YELLOW));
+        Bukkit.getAsyncScheduler().runNow(plugin, task -> {
+            try {
+                LiteBansExport.Result result = LiteBansExport.run(liteBans.getClass().getClassLoader(),
+                        plugin.getDataFolder().toPath().resolve("exports"));
+                sendExportResult(sender, result);
+            } catch (ReflectiveOperationException | SQLException | IOException | RuntimeException e) {
+                plugin.getLogger().log(Level.WARNING, "LiteBans export failed", e);
+                sender.sendMessage(Component.text("[NodeRings] The export failed; the server log says why.", NamedTextColor.RED));
+            } finally {
+                exporting.set(false);
+            }
+        });
+    }
+
+    private static void sendExportResult(CommandSender sender, LiteBansExport.Result result) {
+        sender.sendMessage(Component.text("[NodeRings] Active bans exported: " + result.bans(), NamedTextColor.GREEN));
+        result.files().forEach((file, bans) -> sender.sendMessage(kv(file.toString(), String.valueOf(bans))));
+        if (result.files().size() > 1) {
+            sender.sendMessage(Component.text("Import each file by itself. A file named \"only\" holds bans of that one server.", NamedTextColor.GRAY));
+        }
+        if (result.skipped() > 0) {
+            sender.sendMessage(Component.text("Left out, because they ban an IP address and no account: " + result.skipped(), NamedTextColor.GRAY));
+        }
+        if (result.bans() > 0) {
+            sender.sendMessage(Component.text("Next: open your ban list on noderings.com and choose Import.", NamedTextColor.GRAY));
+        }
+    }
+
     private void handleReload(CommandSender sender) {
         if (!sender.hasPermission("noderings.admin")) {
             sender.sendMessage(Component.text("You need noderings.admin permission to reload.", NamedTextColor.RED));
@@ -188,7 +242,7 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendUsage(CommandSender sender, String label) {
-        sender.sendMessage(Component.text("Usage: /" + label + " <status|banner [style]|sync|link <token>|unlink|reload>", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("Usage: /" + label + " <status|banner [style]|sync|link <token>|unlink|export litebans|reload>", NamedTextColor.YELLOW));
     }
 
     private static Component header(String title) {
@@ -219,9 +273,12 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> subs = sender.hasPermission("noderings.admin")
-                    ? List.of("status", "banner", "sync", "link", "unlink", "reload")
+                    ? List.of("status", "banner", "sync", "link", "unlink", "export", "reload")
                     : List.of("status", "banner");
             return subs.stream().filter(s -> s.startsWith(prefix)).toList();
+        }
+        if (args.length == 2 && "export".equalsIgnoreCase(args[0]) && sender.hasPermission("noderings.admin")) {
+            return List.of("litebans");
         }
         if (args.length == 2 && "banner".equalsIgnoreCase(args[0])) {
             String prefix = args[1].toLowerCase(Locale.ROOT);
