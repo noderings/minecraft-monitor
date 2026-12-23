@@ -78,6 +78,31 @@ public final class ConsoleLink {
         }
     }
 
+    /** What the status command says when there is no link. */
+    public static final String NOT_LINKED = "Not linked (get a token on your server's NodeRings page)";
+
+    /** The link in one line, for the status command. */
+    public String summary() {
+        int count = bans.size();
+        String copy = count + (count == 1 ? " ban" : " bans");
+        return switch (state) {
+            case CONNECTED -> "Connected, " + copy;
+            case WAITING -> "Connecting, " + copy + " from the last run";
+            case UNREACHABLE -> "NodeRings cannot be reached, " + copy + " still enforced, events waiting: " + events.size();
+            case TOKEN_REFUSED -> "The token is not valid any more";
+        };
+    }
+
+    /** Sends the waiting events before a shutdown, but never holds it up for longer than limit. */
+    public void flush(Duration limit) {
+        Thread last = Thread.ofVirtual().start(this::flush);
+        try {
+            last.join(limit);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
     /** Sends the waiting events. */
     public synchronized void flush() {
         while (System.currentTimeMillis() >= retryAt) {

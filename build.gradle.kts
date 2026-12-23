@@ -3,7 +3,7 @@ plugins {
 }
 
 group = "com.noderings"
-version = "1.2.0"
+version = "1.3.0"
 
 java {
     toolchain {
@@ -18,6 +18,8 @@ repositories {
 
 dependencies {
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+
+    compileOnly("com.velocitypowered:velocity-api:3.5.1")
 
     testImplementation("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
     testImplementation(platform("org.junit:junit-bom:5.11.4"))
@@ -35,7 +37,7 @@ tasks.processResources {
     val props = mapOf("version" to project.version.toString())
     inputs.properties(props)
     filteringCharset = "UTF-8"
-    filesMatching("plugin.yml") {
+    filesMatching(listOf("plugin.yml", "velocity-plugin.json")) {
         expand(props)
     }
 }

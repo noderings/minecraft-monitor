@@ -64,13 +64,7 @@ public final class NodeRingsMonitorPlugin extends JavaPlugin {
         cancelScheduledTasks();
         ConsoleLink link = consoleLink;
         if (link != null) {
-            // Send what is waiting, but never hold up the shutdown.
-            Thread last = Thread.ofVirtual().start(link::flush);
-            try {
-                last.join(Duration.ofSeconds(3));
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            }
+            link.flush(Duration.ofSeconds(3));
         }
         if (pluginConfig != null && discordWebhookClient != null
                 && pluginConfig.discord().isConfigured() && pluginConfig.discord().notifyOnStop()) {

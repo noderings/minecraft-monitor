@@ -2,7 +2,7 @@
 
 Lightweight, open-source Paper 1.21.x plugin by the **NodeRings team** for live Minecraft server status, embeddable status banners, optional Free GeoDNS A + SRV sync, and Discord webhook updates.
 
-Compatible with **Paper**, **Purpur**, and **Folia** on Java 21, with zero shaded runtime dependencies (all HTTP calls run asynchronously via `java.net.http.HttpClient`).
+Compatible with **Paper**, **Purpur**, and **Folia** on Java 21, and with the **Velocity** proxy 3.5 and 4.4 for the live console and ban lists, with zero shaded runtime dependencies (all HTTP calls run asynchronously via `java.net.http.HttpClient`).
 
 ## Screenshots
 
@@ -21,7 +21,7 @@ Compatible with **Paper**, **Purpur**, and **Folia** on Java 21, with zero shade
 
 ## Installation
 
-1. Download `noderings-minecraft-monitor-1.2.0.jar` from [Releases](https://github.com/noderings/minecraft-monitor/releases).
+1. Download `noderings-minecraft-monitor-1.3.0.jar` from [Releases](https://github.com/noderings/minecraft-monitor/releases).
 2. Drop the JAR into your server's `plugins/` folder and start the server.
 3. Edit `plugins/NodeRingsMonitor/config.yml` (optional — `/noderings status` and `/noderings banner` work out of the box).
 4. Run `/noderings reload` to apply changes without restarting.
@@ -58,6 +58,17 @@ Never sent: player IP addresses, account commands such as `/login` and `/registe
 
 Bans are read every 30 seconds and kept in `plugins/NodeRingsMonitor/bans-cache.json`. A ban names a player by UUID or by name. On a server with `online-mode=false` and no proxy that checks accounts, players choose their own name, so a ban only holds for that name.
 
+## Velocity Networks
+
+The same JAR runs on a Velocity proxy. Put it in the proxy's `plugins/` folder, restart, and run `noderings link <token>` in the proxy console, with the token of the address your players connect to.
+
+- Players on your NodeRings ban lists are refused at the proxy, before they reach any server, and removed within 30 seconds if they are banned while online.
+- The live console shows chat, joins and commands of the whole network, and when a player moves to another server.
+- Settings are in `plugins/noderings-monitor/config.properties`; run `noderings reload` after a change. The commands `status`, `link`, `unlink` and `reload` work in the proxy console only.
+- Do not use the same token on the servers behind the proxy as well, or chat and joins arrive twice.
+- Status banners, DNS sync, Discord messages, deaths and the LiteBans export stay features of the Paper plugin.
+- Because players could otherwise go around the proxy, keep your servers reachable from the proxy only, and turn on Velocity's player info forwarding.
+
 ## Moving Bans from LiteBans
 
 Run `noderings export litebans`. It reads the active bans through the LiteBans API, whichever database you use, and writes CSV files to `plugins/NodeRingsMonitor/exports/`. Then open your ban list on [noderings.com](https://noderings.com) and import the files.
@@ -75,7 +86,7 @@ Requires JDK 21:
 ./gradlew test build
 ```
 
-The compiled plugin JAR is written to `build/libs/noderings-minecraft-monitor-1.2.0.jar`.
+The compiled plugin JAR is written to `build/libs/noderings-minecraft-monitor-1.3.0.jar`.
 
 ## About NodeRings
 

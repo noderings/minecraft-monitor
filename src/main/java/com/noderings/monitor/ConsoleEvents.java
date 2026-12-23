@@ -28,7 +28,7 @@ public final class ConsoleEvents {
         add(event(type, id, name, text));
     }
 
-    static JsonObject event(String type, UUID id, String name, String text) {
+    public static JsonObject event(String type, UUID id, String name, String text) {
         JsonObject e = new JsonObject();
         e.addProperty("type", type);
         if (id != null) {

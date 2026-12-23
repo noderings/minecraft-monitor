@@ -8,13 +8,13 @@ import java.time.ZoneOffset;
 import java.time.format.DateTimeFormatter;
 
 /** What a banned player reads. */
-final class BanMessage {
+public final class BanMessage {
 
     private static final DateTimeFormatter UNTIL = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm 'UTC'").withZone(ZoneOffset.UTC);
 
     private BanMessage() {}
 
-    static Component of(BanList.Ban ban) {
+    public static Component of(BanList.Ban ban) {
         Component message = Component.text(ban.reason(), NamedTextColor.RED);
         if (ban.until() == 0) {
             return message;

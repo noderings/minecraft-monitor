@@ -17,25 +17,20 @@ import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.server.ServerCommandEvent;
 
-import java.util.Map;
-import java.util.UUID;
-import java.util.concurrent.ConcurrentHashMap;
-
 /**
  * Enforces the NodeRings bans before login and reports what happens on the server.
  * Player addresses are never read.
  */
 public final class ConsoleListener implements Listener {
 
-    private static final long REFUSED_REPEAT_MS = 60_000;
-
     private final ConsoleLink link;
     private final PluginConfig.ConsoleConfig config;
-    private final Map<UUID, Long> refused = new ConcurrentHashMap<>();
+    private final LoginGuard guard;
 
     public ConsoleListener(ConsoleLink link, PluginConfig.ConsoleConfig config) {
         this.link = link;
         this.config = config;
+        this.guard = new LoginGuard(link);
     }
 
     @EventHandler(priority = EventPriority.LOW)
@@ -43,15 +38,9 @@ public final class ConsoleListener implements Listener {
         if (!config.enforceBans() || event.getLoginResult() != AsyncPlayerPreLoginEvent.Result.ALLOWED) {
             return;
         }
-        long now = System.currentTimeMillis();
-        BanList.Ban ban = link.bans().match(event.getUniqueId(), event.getName(), now);
-        if (ban == null) {
-            return;
-        }
-        event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, BanMessage.of(ban));
-        refused.values().removeIf(at -> now - at > REFUSED_REPEAT_MS);
-        if (refused.putIfAbsent(event.getUniqueId(), now) == null) {
-            link.events().add("refused", event.getUniqueId(), event.getName(), ban.reason());
+        BanList.Ban ban = guard.check(event.getUniqueId(), event.getName());
+        if (ban != null) {
+            event.disallow(AsyncPlayerPreLoginEvent.Result.KICK_BANNED, BanMessage.of(ban));
         }
     }
 

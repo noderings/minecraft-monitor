@@ -144,18 +144,7 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
 
     private String consoleSummary() {
         ConsoleLink link = plugin.consoleLink();
-        if (link == null) {
-            return "Not linked (get a token on your server's NodeRings page)";
-        }
-        int bans = link.bans().size();
-        String copy = bans + (bans == 1 ? " ban" : " bans");
-        return switch (link.state()) {
-            case CONNECTED -> "Connected, " + copy;
-            case WAITING -> "Connecting, " + copy + " from the last run";
-            case UNREACHABLE -> "NodeRings cannot be reached, " + copy + " still enforced, events waiting: "
-                    + link.events().size();
-            case TOKEN_REFUSED -> "The token is not valid any more";
-        };
+        return link == null ? ConsoleLink.NOT_LINKED : link.summary();
     }
 
     private void handleLink(CommandSender sender, String token) {

@@ -1,0 +1,9 @@
+{
+  "id": "noderings-monitor",
+  "name": "NodeRings Monitor",
+  "version": "${version}",
+  "description": "Live console and ban lists for your network, linked to NodeRings.",
+  "url": "https://noderings.com",
+  "authors": ["NodeRings team"],
+  "main": "com.noderings.monitor.velocity.NodeRingsVelocityPlugin"
+}
