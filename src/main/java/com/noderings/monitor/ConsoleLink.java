@@ -144,7 +144,9 @@ public final class ConsoleLink {
             Thread.currentThread().interrupt();
             return null;
         }
-        if (code == 404) {
+        // A refused token is a 404 without a body. Any other 404 comes from something in between
+        // or a missing route, and must not lift the bans.
+        if (code == 404 && answer.body().isEmpty()) {
             if (++refusals >= REFUSALS_TO_UNLINK) {
                 bans = BanList.EMPTY;
                 etag = "";
@@ -154,7 +156,7 @@ public final class ConsoleLink {
             return null;
         }
         refusals = 0;
-        if (code == 429 || code >= 500 || code == 401 || code == 403) {
+        if (code == 429 || code >= 500 || code == 401 || code == 403 || code == 404) {
             failed(State.UNREACHABLE, "NodeRings answered HTTP " + code + "; trying again.");
             return null;
         }

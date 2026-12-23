@@ -27,6 +27,7 @@ class ConsoleLinkTest {
     Path dir;
     private HttpServer server;
     private volatile int code = 200;
+    private volatile String errorBody = "";
     private volatile String bans = "{\"v\":1,\"bans\":[{\"player\":\"" + JOE + "\",\"reason\":\"Banned: grief\"}]}";
     private final List<String> posted = new ArrayList<>();
     private final List<String> warnings = new ArrayList<>();
@@ -46,7 +47,8 @@ class ConsoleLinkTest {
                 posted.add(body);
             }
             exchange.getResponseHeaders().set("ETag", etag);
-            byte[] out = answer == 200 && isBans ? bans.getBytes(StandardCharsets.UTF_8) : new byte[0];
+            String text = answer == 200 && isBans ? bans : answer >= 400 ? errorBody : "";
+            byte[] out = text.getBytes(StandardCharsets.UTF_8);
             exchange.sendResponseHeaders(answer, out.length == 0 ? -1 : out.length);
             exchange.getResponseBody().write(out);
             exchange.close();
@@ -106,6 +108,17 @@ class ConsoleLinkTest {
         code = 404;
         link.syncBans();
         assertEquals(ConsoleLink.State.TOKEN_REFUSED, link.state());
+        assertEquals(1, link.bans().size());
+    }
+
+    @Test
+    void anotherKindOf404IsNoRefusal() {
+        ConsoleLink link = link("tok");
+        assertTrue(link.syncBans());
+        code = 404;
+        errorBody = "{\"message\":\"Not Found\"}";
+        link.syncBans();
+        assertEquals(ConsoleLink.State.UNREACHABLE, link.state());
         assertEquals(1, link.bans().size());
     }
 

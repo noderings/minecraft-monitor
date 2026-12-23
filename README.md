@@ -21,7 +21,7 @@ Compatible with **Paper**, **Purpur**, and **Folia** on Java 21, with zero shade
 
 ## Installation
 
-1. Download `noderings-minecraft-monitor-1.1.0.jar` from [Releases](https://github.com/noderings/minecraft-monitor/releases).
+1. Download `noderings-minecraft-monitor-1.1.1.jar` from [Releases](https://github.com/noderings/minecraft-monitor/releases).
 2. Drop the JAR into your server's `plugins/` folder and start the server.
 3. Edit `plugins/NodeRingsMonitor/config.yml` (optional — `/noderings status` and `/noderings banner` work out of the box).
 4. Run `/noderings reload` to apply changes without restarting.
@@ -65,7 +65,7 @@ Requires JDK 21:
 ./gradlew test build
 ```
 
-The compiled plugin JAR is written to `build/libs/noderings-minecraft-monitor-1.1.0.jar`.
+The compiled plugin JAR is written to `build/libs/noderings-minecraft-monitor-1.1.1.jar`.
 
 ## About NodeRings
 
