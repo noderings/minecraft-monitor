@@ -6,12 +6,12 @@ folia-supported: true
 authors:
   - NodeRings team
 website: https://noderings.com
-description: Live server status, embeddable NodeRings status banners, optional Free GeoDNS A/SRV sync, and Discord webhook alerts.
+description: Live server status, embeddable NodeRings status banners, optional Free GeoDNS A/SRV sync, Discord webhook alerts, and a live console with ban lists.
 
 commands:
   noderings:
     description: Check NodeRings server status, generate status banners, or sync Free GeoDNS.
-    usage: /noderings <status|banner|sync|reload>
+    usage: /noderings <status|banner|sync|link|unlink|reload>
     aliases:
       - nr
     permission: noderings.use
@@ -21,5 +21,5 @@ permissions:
     description: Allows viewing server status and banner snippets with /noderings.
     default: op
   noderings.admin:
-    description: Allows forcing GeoDNS sync and reloading configuration.
+    description: Allows forcing GeoDNS sync, linking the server and reloading configuration.
     default: op

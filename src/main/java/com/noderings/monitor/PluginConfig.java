@@ -12,6 +12,7 @@ public record PluginConfig(
         BannerConfig banner,
         GeoDnsConfig geoDns,
         DiscordConfig discord,
+        ConsoleConfig console,
         List<String> ipEndpoints
 ) {
     public static final int DEFAULT_MINECRAFT_PORT = 25565;
@@ -135,12 +136,28 @@ public record PluginConfig(
         }
     }
 
+    /** The link to the server's NodeRings page. */
+    public record ConsoleConfig(String token, boolean chat, boolean commands, boolean deaths, boolean enforceBans) {
+        public ConsoleConfig {
+            token = trim(token);
+        }
+
+        public boolean isConfigured() {
+            return isToken(token);
+        }
+
+        public static boolean isToken(String value) {
+            return value != null && value.matches("nrl_[A-Za-z0-9_-]{32,48}");
+        }
+    }
+
     public PluginConfig {
         publicHost = stripTrailingDot(trim(publicHost));
         configuredPort = Math.max(0, Math.min(65535, configuredPort));
         banner = banner != null ? banner : new BannerConfig("banner", "dark");
         geoDns = geoDns != null ? geoDns : new GeoDnsConfig(false, "", "", "", "@", 300, 300, null);
         discord = discord != null ? discord : new DiscordConfig(false, "", true, true, 0, true, "");
+        console = console != null ? console : new ConsoleConfig("", true, true, true, true);
         ipEndpoints = (ipEndpoints == null || ipEndpoints.isEmpty()) ? DEFAULT_IP_ENDPOINTS : List.copyOf(ipEndpoints);
     }
 
@@ -201,6 +218,14 @@ public record PluginConfig(
                 cfg.getString("discord.server-name", "")
         );
 
+        ConsoleConfig console = new ConsoleConfig(
+                cfg.getString("console.token", ""),
+                cfg.getBoolean("console.send-chat", true),
+                cfg.getBoolean("console.send-commands", true),
+                cfg.getBoolean("console.send-deaths", true),
+                cfg.getBoolean("console.enforce-bans", true)
+        );
+
         List<String> rawEndpoints = cfg.getStringList("ip-detection.endpoints");
         List<String> cleanedEndpoints = new ArrayList<>();
         for (String endpoint : rawEndpoints) {
@@ -216,6 +241,7 @@ public record PluginConfig(
                 banner,
                 geoDns,
                 discord,
+                console,
                 cleanedEndpoints.isEmpty() ? DEFAULT_IP_ENDPOINTS : cleanedEndpoints
         );
     }

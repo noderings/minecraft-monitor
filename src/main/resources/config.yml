@@ -55,6 +55,17 @@ discord:
   # Optional display title for Discord embeds (defaults to server MOTD or hostname).
   server-name: ""
 
+console:
+  # Links this server to its page on NodeRings: live chat, joins and commands there,
+  # and your NodeRings bans enforced here before login. No open port is needed.
+  # Get the token on your server's page (console tab), then run: /noderings link <token>
+  # Keep it secret. Player IP addresses, login commands and private messages are never sent.
+  token: ""
+  send-chat: true
+  send-commands: true
+  send-deaths: true
+  enforce-bans: true
+
 ip-detection:
   # Plain-text IPv4 lookup endpoints tried in order.
   endpoints:

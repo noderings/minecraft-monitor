@@ -31,13 +31,13 @@ class PluginConfigTest {
     void resolvesDisplayHostInExpectedPriorityOrder() {
         PluginConfig.GeoDnsConfig geo = new PluginConfig.GeoDnsConfig(true, "tok", "", "example.com", "play", 300, 300, null);
 
-        PluginConfig withPublic = new PluginConfig("mc.custom.org", 0, null, geo, null, List.of());
+        PluginConfig withPublic = new PluginConfig("mc.custom.org", 0, null, geo, null, null, List.of());
         assertEquals("mc.custom.org", withPublic.resolveDisplayHost("198.51.100.5"));
 
-        PluginConfig withGeo = new PluginConfig("", 0, null, geo, null, List.of());
+        PluginConfig withGeo = new PluginConfig("", 0, null, geo, null, null, List.of());
         assertEquals("play.example.com", withGeo.resolveDisplayHost("198.51.100.5"));
 
-        PluginConfig ipOnly = new PluginConfig("", 0, null, null, null, List.of());
+        PluginConfig ipOnly = new PluginConfig("", 0, null, null, null, null, List.of());
         assertEquals("198.51.100.5", ipOnly.resolveDisplayHost("198.51.100.5"));
     }
 

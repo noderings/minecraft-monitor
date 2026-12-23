@@ -40,6 +40,8 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
             case "status" -> handleStatus(sender);
             case "banner" -> handleBanner(sender, args.length >= 2 ? args[1] : null);
             case "sync" -> handleSync(sender);
+            case "link" -> handleLink(sender, args.length >= 2 ? args[1] : "");
+            case "unlink" -> handleUnlink(sender);
             case "reload" -> handleReload(sender);
             default -> sendUsage(sender, label);
         }
@@ -69,6 +71,8 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
         } else {
             sender.sendMessage(kv("Free GeoDNS", "Disabled (configure geodns in config.yml)"));
         }
+
+        sender.sendMessage(kv("Live Console", consoleSummary()));
 
         if (displayHost != null) {
             String statusUrl = BannerSnippetBuilder.statusPageUrl(displayHost, effectivePort);
@@ -131,6 +135,49 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
         });
     }
 
+    private String consoleSummary() {
+        ConsoleLink link = plugin.consoleLink();
+        if (link == null) {
+            return "Not linked (get a token on your server's NodeRings page)";
+        }
+        int bans = link.bans().size();
+        String copy = bans + (bans == 1 ? " ban" : " bans");
+        return switch (link.state()) {
+            case CONNECTED -> "Connected, " + copy;
+            case WAITING -> "Connecting, " + copy + " from the last run";
+            case UNREACHABLE -> "NodeRings cannot be reached, " + copy + " still enforced, events waiting: "
+                    + link.events().size();
+            case TOKEN_REFUSED -> "The token is not valid any more";
+        };
+    }
+
+    private void handleLink(CommandSender sender, String token) {
+        // Commands of players land in the server log, and the token is a secret.
+        if (sender instanceof Player) {
+            sender.sendMessage(Component.text("Run this in the server console: the token is a secret.", NamedTextColor.RED));
+            return;
+        }
+        if (!sender.hasPermission("noderings.admin")) {
+            sender.sendMessage(Component.text("You need noderings.admin permission to link the server.", NamedTextColor.RED));
+            return;
+        }
+        if (!PluginConfig.ConsoleConfig.isToken(token)) {
+            sender.sendMessage(Component.text("Usage: noderings link <token> (from your server's NodeRings page)", NamedTextColor.YELLOW));
+            return;
+        }
+        plugin.link(token);
+        sender.sendMessage(Component.text("[NodeRings] Token saved. Run \"noderings status\" in a few seconds to check the link.", NamedTextColor.GREEN));
+    }
+
+    private void handleUnlink(CommandSender sender) {
+        if (!sender.hasPermission("noderings.admin")) {
+            sender.sendMessage(Component.text("You need noderings.admin permission to unlink the server.", NamedTextColor.RED));
+            return;
+        }
+        plugin.link("");
+        sender.sendMessage(Component.text("[NodeRings] Unlinked. Nothing is sent and NodeRings bans are not enforced.", NamedTextColor.GREEN));
+    }
+
     private void handleReload(CommandSender sender) {
         if (!sender.hasPermission("noderings.admin")) {
             sender.sendMessage(Component.text("You need noderings.admin permission to reload.", NamedTextColor.RED));
@@ -141,7 +188,7 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
     }
 
     private void sendUsage(CommandSender sender, String label) {
-        sender.sendMessage(Component.text("Usage: /" + label + " <status|banner [style]|sync|reload>", NamedTextColor.YELLOW));
+        sender.sendMessage(Component.text("Usage: /" + label + " <status|banner [style]|sync|link <token>|unlink|reload>", NamedTextColor.YELLOW));
     }
 
     private static Component header(String title) {
@@ -172,7 +219,7 @@ public final class NodeRingsCommand implements CommandExecutor, TabCompleter {
         if (args.length == 1) {
             String prefix = args[0].toLowerCase(Locale.ROOT);
             List<String> subs = sender.hasPermission("noderings.admin")
-                    ? List.of("status", "banner", "sync", "reload")
+                    ? List.of("status", "banner", "sync", "link", "unlink", "reload")
                     : List.of("status", "banner");
             return subs.stream().filter(s -> s.startsWith(prefix)).toList();
         }
