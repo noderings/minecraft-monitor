@@ -35,6 +35,8 @@ public final class NodeRingsDnsClient {
     public record DnsRecord(String name, String type, int ttl, List<String> rdata) {}
 
     public static final class NodeRingsApiException extends RuntimeException {
+        private static final long serialVersionUID = 1L;
+
         private final int statusCode;
 
         public NodeRingsApiException(String message, int statusCode) {
